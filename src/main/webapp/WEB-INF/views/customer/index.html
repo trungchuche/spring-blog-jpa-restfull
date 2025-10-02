@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="/layout :: head">
+    <title>Blog Management System</title>
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold section-title">Blog Management System</h1>
+        <p class="lead text-muted">Quản lý bài viết blog của bạn một cách dễ dàng</p>
+    </div>
+    <p>
+        <a th:href="@{/blogs/create}" class="btn btn-gradient text-white px-4 py-2 rounded-pill">
+            <i class="bi bi-plus-circle me-2"></i>Thêm bài viết mới
+        </a>
+    </p>
+    <p>
+        <a th:href="@{/provinces}" class="btn btn-gradient text-white px-4 py-2 rounded-pill">
+            <i class="bi bi-plus-circle me-2"></i>Trang quản lý
+        </a>
+    </p>
+    <div style="margin-bottom: 10px; margin-left: 110px">
+        <form th:action="@{/blogs/search}" method="get">
+            <label><input style="width: 90%" type="text" name="search"></label>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <div class="notify">
+        <div th:if="${success}">
+            <span class="alert alert-success" th:text="${success}"></span>
+        </div>
+        <div th:if="${errorMessage}">
+            <span class="alert alert-danger" th:text="${errorMessage}"></span>
+        </div>
+    </div>
+    <table class="table table-bordered table-striped mt-4">
+        <thead>
+        <tr>
+            <th>Tác giả</th>
+            <th>Tiêu đề</th>
+            <th>Ngày tạo</th>
+            <th>Hành động</th>
+        </tr>
+        </thead>
+        <tbody>
+        <th:block th:if="${blogs == null or #lists.isEmpty(blogs)}">
+            <tr>
+                <td colspan="6" class="text-center">
+                    <div class="alert alert-warning mb-0">Không có bài viết nào trong hệ thống.</div>
+                </td>
+            </tr>
+        </th:block>
+        <th:block th:if="${blogs != null and !#lists.isEmpty(blogs)}">
+            <tr th:each="blog : ${blogs}">
+                <td th:text="${blog.author}"></td>
+                <td th:text="${blog.title}"></td>
+                <td th:text="${#temporals.format(blog.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <a th:href="@{'/blogs/' + ${blog.id} + '/view'}" class="btn btn-outline-primary btn-sm rounded-pill me-1">
+                        <i class="bi bi-eye me-1"></i>Xem
+                    </a>
+                    <a th:href="@{'/blogs/' + ${blog.id} + '/edit'}" class="btn btn-outline-warning btn-sm rounded-pill me-1">
+                        <i class="bi bi-pencil me-1"></i>Sửa
+                    </a>
+                    <a th:href="@{'/blogs/' + ${blog.id} + '/delete'}" class="btn btn-outline-danger btn-sm rounded-pill" th:onclick="|return confirm('Bạn có chắc muốn xóa?');|">
+                        <i class="bi bi-trash me-1"></i>Xóa
+                    </a>
+                </td>
+            </tr>
+        </th:block>
+        </tbody>
+    </table>
+
+
+</div>
+<footer th:replace="/layout :: footer"></footer>
+</body>
+</html>

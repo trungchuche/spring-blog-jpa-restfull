@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="/layout :: head">
+    <title>Danh sách Tỉnh/Thành phố</title>
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h2 class="fw-bold text-primary">Danh sách Tỉnh/Thành phố</h2>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a th:href="@{/provinces/create}" class="btn btn-success rounded-pill px-4">
+                <i class="bi bi-plus-circle me-2"></i>Thêm mới chủ đề
+            </a>
+        </div>
+        <div class="col-md-6 text-end">
+            <a th:href="@{/blogs/page}" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-journal-text me-2"></i>Danh sách Blog
+            </a>
+        </div>
+    </div>
+    <div th:if="${message}" class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-success text-center" th:text="${message}"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <table class="table table-bordered table-hover bg-white shadow-sm">
+                <thead class="table-primary">
+                <tr>
+                    <th scope="col" class="text-center">STT</th>
+                    <th scope="col">Tên chủ đề</th>
+                    <th scope="col" class="text-center">Cập nhật</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p, pStatus : ${provinces.content}">
+                    <td class="text-center" th:text="${pStatus.index + 1 + provinces.number * provinces.size}"></td>
+                    <td>
+                        <a th:href="@{/provinces/view-province/{id}(id=${p.id})}" th:text="${p.name}" class="fw-bold text-dark"></a>
+                    </td>
+                    <td class="text-center">
+                        <a th:href="@{/provinces/update/{id}(id=${p.id})}" class="btn btn-warning btn-sm rounded-pill">
+                            <i class="bi bi-pencil-square me-1"></i>Cập nhật
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(provinces.content)}">
+                    <td colspan="3" class="text-center text-muted">Không có tỉnh/thành nào trong hệ thống.</td>
+                </tr>
+                </tbody>
+            </table>
+            <div style="text-align: center">
+                <a class="btn btn-primary" th:if="${provinces.hasPrevious()}"
+                   th:href="@{/provinces(page=${provinces.number - 1})}">Previous</a>
+
+                <span th:text="${provinces.number + 1}"></span> |
+                <span th:text="${provinces.totalPages}"></span>
+
+                <a class="btn btn-primary" th:if="${provinces.hasNext()}"
+                   th:href="@{/provinces(page=${provinces.number + 1})}">Next</a>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="/layout :: footer"></footer>
+</body>
+</html>

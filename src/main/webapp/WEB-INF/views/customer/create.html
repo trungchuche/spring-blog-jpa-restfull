@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="/layout :: head">
+    <title>Thêm bài viết mới</title>
+</head>
+<body>
+<p>
+    <a th:href="@{/blogs/page}" class="btn btn-gradient text-white px-4 py-2 rounded-pill">
+        <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+    </a>
+</p>
+<div class="form-section">
+    <h3><i class="bi bi-plus-circle me-2"></i>Thêm bài viết mới</h3>
+    <form th:action="@{/blogs/create}" th:object="${blog}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label text-white" for="author">Tác giả</label>
+                <input type="text" id="author" th:field="*{author}" class="form-control" placeholder="Nhập tên tác giả" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-white" for="title">Tiêu đề</label>
+                <input type="text" id="title" th:field="*{title}" class="form-control" placeholder="Nhập tiêu đề bài viết" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-white" for="province">Tỉnh/Thành phố</label>
+                <select id="province" th:field="*{province}" class="form-select" required>
+                    <option value="" disabled selected>Chọn tỉnh/thành phố</option>
+                    <option th:each="province : ${provinces}"
+                            th:value="${province.id}"
+                            th:text="${province.name}"></option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white" for="content">Nội dung blog</label>
+                <textarea class="form-control" id="content" th:field="*{content}" rows="6" placeholder="Nhập nội dung bài viết..." required></textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" value="Save" class="btn btn-light px-4 py-2 rounded-pill me-2">
+                    <i class="bi bi-check-circle me-2"></i>Thêm bài viết
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+<footer th:replace="/layout :: footer"></footer>
+</body>
+</html>
