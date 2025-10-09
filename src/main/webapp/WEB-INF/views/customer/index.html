@@ -53,7 +53,7 @@
             </tr>
         </th:block>
         <th:block th:if="${blogs != null and !#lists.isEmpty(blogs)}">
-            <tr th:each="blog : ${blogs}">
+            <tr th:each="blog : ${blogs.content}">
                 <td th:text="${blog.author}"></td>
                 <td th:text="${blog.title}"></td>
                 <td th:text="${#temporals.format(blog.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
@@ -61,10 +61,10 @@
                     <a th:href="@{'/blogs/' + ${blog.id} + '/view'}" class="btn btn-outline-primary btn-sm rounded-pill me-1">
                         <i class="bi bi-eye me-1"></i>Xem
                     </a>
-                    <a th:href="@{'/blogs/' + ${blog.id} + '/edit'}" class="btn btn-outline-warning btn-sm rounded-pill me-1">
+                    <a th:href="@{'/blogs/' + ${blog.id} + '/edit'}" th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="btn btn-outline-warning btn-sm rounded-pill me-1">
                         <i class="bi bi-pencil me-1"></i>Sửa
                     </a>
-                    <a th:href="@{'/blogs/' + ${blog.id} + '/delete'}" class="btn btn-outline-danger btn-sm rounded-pill" th:onclick="|return confirm('Bạn có chắc muốn xóa?');|">
+                    <a th:href="@{'/blogs/' + ${blog.id} + '/delete'}" th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="btn btn-outline-danger btn-sm rounded-pill" th:onclick="|return confirm('Bạn có chắc muốn xóa?');|">
                         <i class="bi bi-trash me-1"></i>Xóa
                     </a>
                 </td>

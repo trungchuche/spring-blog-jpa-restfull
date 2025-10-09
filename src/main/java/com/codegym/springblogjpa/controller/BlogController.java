@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -17,7 +18,7 @@ import java.util.Optional;
 
 
 @Controller
-@RequestMapping("/blogs")
+@RequestMapping("/")
 public class BlogController {
     @Autowired
     private IBlogService blogService;
@@ -31,6 +32,7 @@ public class BlogController {
     }
 
     @GetMapping("/page")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ModelAndView listPagedBlogs(@RequestParam("page") Optional<Integer> page) {
         int currentPage = page.orElse(0);
         Pageable pageable = PageRequest.of(currentPage, 3);
@@ -41,6 +43,7 @@ public class BlogController {
     }
 
     @GetMapping("/search")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ModelAndView listBlogsSearch(@RequestParam("search") Optional<String> search, Pageable pageable){
         Page<Blog> blogs;
         if(search.isPresent()){
@@ -54,6 +57,7 @@ public class BlogController {
     }
 
     @GetMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
     public ModelAndView createForm() {
         ModelAndView modelAndView = new ModelAndView("/customer/create");
         modelAndView.addObject("blog", new Blog());
@@ -61,6 +65,7 @@ public class BlogController {
     }
 
     @PostMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
     public String create(@ModelAttribute("blog") Blog blog,
                          RedirectAttributes redirectAttributes) {
         blog.setCreatedAt(java.time.LocalDateTime.now()); // Set ngày tạo khi thêm mới
@@ -70,6 +75,7 @@ public class BlogController {
     }
 
     @GetMapping("/{id}/edit")
+    @PreAuthorize("hasRole('ADMIN')")
     public ModelAndView editForm(@PathVariable Long id) {
         Optional<Blog> blog = blogService.findById(id);
         if (blog.isPresent()) {
@@ -82,6 +88,7 @@ public class BlogController {
     }
 
     @PostMapping("/update/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String update(@ModelAttribute("blog") Blog blog,
                          RedirectAttributes redirect) {
         blogService.save(blog);
@@ -90,6 +97,7 @@ public class BlogController {
     }
 
     @GetMapping("/{id}/delete")
+    @PreAuthorize("hasRole('ADMIN')")
     public ModelAndView showDeleteForm(@PathVariable Long id) {
         Optional<Blog> blog = blogService.findById(id);
         if (blog.isPresent()) {
@@ -102,6 +110,7 @@ public class BlogController {
     }
 
     @PostMapping("/delete")
+    @PreAuthorize("hasRole('ADMIN')")
     public String delete(@ModelAttribute("blog") Blog blog, RedirectAttributes redirect) {
         blogService.remove(blog.getId());
         redirect.addFlashAttribute("message", "Delete blog successfully");
@@ -109,6 +118,7 @@ public class BlogController {
     }
 
     @GetMapping("/{id}/view")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ModelAndView viewBlog(@PathVariable Long id) {
         Optional<Blog> blog = blogService.findById(id);
         if (blog.isPresent()) {
@@ -118,6 +128,11 @@ public class BlogController {
         } else {
             return new ModelAndView("/error_404");
         }
+    }
+
+    @GetMapping("")
+    public String redirectToPage() {
+        return "redirect:/blogs/page";
     }
 
 }
